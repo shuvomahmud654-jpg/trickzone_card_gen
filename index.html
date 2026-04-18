@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Card Gen</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: #0b0e14;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding-top: 50px;
+        }
+
+        .title {
+            font-size: 26px;
+            font-weight: bold;
+            margin-bottom: 30px;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 450px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            color: #2196F3;
+            font-size: 11px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 3px;
+            background-color: #ffffff;
+            color: #000;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .flex-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+
+        .btn:hover { background-color: #1976D2; }
+
+        textarea {
+            height: 200px;
+            resize: none;
+            font-family: monospace;
+            margin-top: 10px;
+        }
+
+        footer {
+            margin-top: auto;
+            padding: 40px 10px;
+            font-size: 12px;
+            color: #888;
+            text-align: center;
+            line-height: 1.8;
+        }
+
+        footer a {
+            color: #2196F3;
+            text-decoration: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="title">Card Gen</div>
+
+    <div class="container">
+        
+        <div class="input-group">
+            <label>BIN</label>
+            <input type="text" id="bin" placeholder="">
+        </div>
+
+        <div class="input-group">
+            <label>Date</label>
+            <div class="flex-row">
+                <select id="month">
+                    <option value="Random">Random</option>
+                    <option value="01">01</option><option value="02">02</option>
+                    <option value="03">03</option><option value="04">04</option>
+                    <option value="05">05</option><option value="06">06</option>
+                    <option value="07">07</option><option value="08">08</option>
+                    <option value="09">09</option><option value="10">10</option>
+                    <option value="11">11</option><option value="12">12</option>
+                </select>
+                <select id="year">
+                    <option value="Random">Random</option>
+                    <option value="2025">2025</option>
+                    <option value="2026">2026</option>
+                    <option value="2027">2027</option>
+                    <option value="2028">2028</option>
+                    <option value="2029">2029</option>
+                    <option value="2030">2030</option>
+                    <option value="2031">2031</option>
+                    <option value="2032">2032</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>CVV2</label>
+            <input type="text" id="ccv" maxlength="3" placeholder="">
+        </div>
+
+        <div class="input-group">
+            <label>Quantity</label>
+            <input type="number" id="qty" value="10">
+        </div>
+
+        <button class="btn" onclick="generate()">Generate Cards</button>
+
+        <div class="input-group" style="margin-top: 30px;">
+            <label>Result</label>
+            <textarea id="output" readonly></textarea>
+        </div>
+
+        <button class="btn" onclick="copy()">Copy Output</button>
+
+    </div>
+
+    <footer>
+        <p>Contract Owner <a href="https://t.me/TrickZoneAdmin" target="_blank">MR SHUVO AHAMMED</a></p>
+        <p>© 2026 Dev by <a href="https://t.me/boost_help_zone04" target="_blank">TRICK ZONE BOOST CENTER</a></p>
+    </footer>
+
+    <script>
+        // Luhn Algorithm to ensure 16-digit valid card number
+        function getLuhnDigit(number) {
+            let sum = 0;
+            for (let i = 0; i < number.length; i++) {
+                let digit = parseInt(number[i]);
+                if (i % 2 === (number.length % 2 === 0 ? 0 : 1)) {
+                    digit *= 2;
+                    if (digit > 9) digit -= 9;
+                }
+                sum += digit;
+            }
+            return (10 - (sum % 10)) % 10;
+        }
+
+        function generate() {
+            let binInput = document.getElementById('bin').value.trim();
+            const qty = parseInt(document.getElementById('qty').value);
+            const output = document.getElementById('output');
+
+            if (!binInput) {
+                alert("Please enter BIN!");
+                return;
+            }
+
+            binInput = binInput.replace(/[^0-9xX]/g, '');
+
+            let results = "";
+            for (let i = 0; i < qty; i++) {
+                let cardNum = binInput;
+
+                // Replace X or fill with random until 15 digits
+                while (cardNum.length < 15 || cardNum.includes('x') || cardNum.includes('X')) {
+                    if (cardNum.includes('x') || cardNum.includes('X')) {
+                        cardNum = cardNum.replace(/[xX]/, Math.floor(Math.random() * 10));
+                    } else if (cardNum.length < 15) {
+                        cardNum += Math.floor(Math.random() * 10);
+                    }
+                }
+
+                // Strictly 15 digits then add the 16th Luhn digit
+                cardNum = cardNum.substring(0, 15);
+                cardNum += getLuhnDigit(cardNum);
+
+                // Month
+                let mm = document.getElementById('month').value;
+                if(mm === "Random") {
+                    mm = ("0" + (Math.floor(Math.random() * 12) + 1)).slice(-2);
+                }
+
+                // Year
+                let yy = document.getElementById('year').value;
+                if(yy === "Random") {
+                    const years = ["2025", "2026", "2027", "2028", "2029", "2030", "2031", "2032"];
+                    yy = years[Math.floor(Math.random() * years.length)];
+                }
+
+                // CVV
+                let cvv = document.getElementById('ccv').value;
+                if(!cvv) cvv = Math.floor(Math.random() * 899) + 100;
+
+                results += `${cardNum}|${mm}|${yy}|${cvv}\n`;
+            }
+            output.value = results;
+        }
+
+        function copy() {
+            const out = document.getElementById('output');
+            if(!out.value) return;
+            out.select();
+            document.execCommand('copy');
+            alert("Results copied!");
+        }
+    </script>
+</body>
+</html>
